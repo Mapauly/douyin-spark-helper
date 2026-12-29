@@ -1,0 +1,35 @@
+<!doctype html><meta charset=utf-8>
+<style>body{margin-left:420px}aside{height:120px;overflow:auto;position:relative;overflow-anchor:none} .conversationConversationItemwrapper{position:absolute;height:40px} img,svg{width:16px;height:16px}</style>
+<pace-island><ul><li><p>消息</p></li></ul></pace-island>
+<aside hidden><div></div></aside><main></main>
+<script>
+const pane=document.querySelector('aside'), spacer=pane.firstElementChild, main=document.querySelector('main')
+const sent=[],opened=[], overrides={}
+let size=12, clicks=0, changeOnInput=false
+const badge=kind=>'<span class="commonStreakstreakContainer"><img class="commonStreakicon" src="/'+
+  (kind==='done'?'chat_days_normal_3140%403x.png~tplv-obj.image':kind==='unknown'?'other.png':'flame_icon/normal/gray_normal.png')+
+  '"><span class="commonStreaknormalText">'+(kind==='recover'?'重燃中 1/3':'12')+'</span></span>'
+function chat(n) {
+  opened.push(n)
+  main.innerHTML='<svg class="StackLayoutStackTitleBarbackBtn"></svg><div><div class="StackLayoutStackChatHeadertitle">'+n+'</div>'+badge(n==='N8'?'done':'pending')+'</div><div class="componentsRightPanelinputArea"><div contenteditable="true" class="messageEditorinputArea">&#8203;</div><svg class="e2e-send-msg-btn"></svg></div>'
+  const box=main.querySelector('[contenteditable]')
+  box.oninput=()=>{if(changeOnInput)main.querySelector('.commonStreakstreakContainer').outerHTML=badge('done')}
+  main.querySelector('.e2e-send-msg-btn').onclick=()=>{sent.push(n);box.textContent=''}
+  main.querySelector('.StackLayoutStackTitleBarbackBtn').onclick=()=>main.replaceChildren()
+}
+function render(){
+  spacer.style.height=size*40+'px';spacer.replaceChildren()
+  const start=Math.floor(pane.scrollTop/40)
+  for(let i=start;i<Math.min(start+4,size);i++){
+    const n=i===2||i===16?'same':'N'+i
+    const item=document.createElement('div');item.className='conversationConversationItemwrapper'
+    const kind=overrides[n]||({3:'done',5:'recover',6:'unknown'})[i]||'pending'
+    item.innerHTML='<span class="conversationConversationItemtitle">'+n+'</span>'+(i===4?'':badge(kind))
+    item.style.top=i*40+'px';spacer.append(item)
+    item.onclick=()=>chat(n)
+  }
+  if(size===12&&pane.scrollTop>=360)setTimeout(()=>{size=20;render()},450)
+}
+pane.onscroll=render
+document.querySelector('p').onclick=()=>{clicks++;setTimeout(()=>{pane.hidden=false;render()},350)}
+</script>
